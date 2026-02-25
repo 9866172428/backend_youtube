@@ -1,0 +1,109 @@
+### Test YouTube Clone API
+### Make sure to install REST Client extension in VS Code
+
+### Variables
+@baseUrl = http://localhost:4000/api
+@userId = YOUR_USER_ID_HERE
+@channelId = YOUR_CHANNEL_ID_HERE
+@videoId = YOUR_VIDEO_ID_HERE
+
+### ============ USER ENDPOINTS ============
+
+### Create User (Viewer)
+POST {{baseUrl}}/create-user
+Content-Type: application/json
+
+{
+  "username": "john_doe",
+  "email": "john@example.com",
+  "role": "viewer"
+}
+
+### Create User (Creator)
+POST {{baseUrl}}/create-user
+Content-Type: application/json
+
+{
+  "username": "jane_creator",
+  "email": "jane@example.com",
+  "role": "creator"
+}
+
+### Get Users (with pagination)
+GET {{baseUrl}}/get-users?page=1&limit=3
+
+### Get Users (page 2)
+GET {{baseUrl}}/get-users?page=2&limit=3
+
+### ============ CHANNEL ENDPOINTS ============
+
+### Create Channel
+POST {{baseUrl}}/channel/create-channel
+Content-Type: application/json
+
+{
+  "ownerId": "{{userId}}",
+  "channelName": "Tech Tutorials",
+  "about": "Learn programming and technology"
+}
+
+### Get Account Details
+GET {{baseUrl}}/channel/get-account-details
+Content-Type: application/json
+
+{
+  "ownerId": "{{userId}}"
+}
+
+### Get All Details (User + Channel + Videos + Stats)
+GET {{baseUrl}}/channel/get-all-details/{{userId}}
+
+### ============ VIDEO ENDPOINTS ============
+
+### Publish Video
+POST {{baseUrl}}/video/publish-video
+Content-Type: application/json
+
+{
+  "title": "Introduction to Node.js",
+  "description": "Learn the basics of Node.js in this tutorial",
+  "channelId": "{{channelId}}",
+  "category": "Education",
+  "tags": ["nodejs", "javascript", "tutorial"],
+  "duration": "00:15:30"
+}
+
+### Get All Videos (with pagination)
+GET {{baseUrl}}/video/get-videos?page=1&limit=10
+
+### Get Video By ID
+GET {{baseUrl}}/video/{{videoId}}
+
+### ============ STATS ENDPOINTS ============
+
+### Update Views
+PATCH {{baseUrl}}/stats/views/{{videoId}}
+
+### Like Video
+PATCH {{baseUrl}}/stats/likes/{{videoId}}
+Content-Type: application/json
+
+{
+  "action": "like"
+}
+
+### Unlike Video
+PATCH {{baseUrl}}/stats/likes/{{videoId}}
+Content-Type: application/json
+
+{
+  "action": "unlike"
+}
+
+### Get Trending Videos
+GET {{baseUrl}}/stats/trending?limit=10
+
+### ============ HOME ENDPOINT ============
+
+### Welcome Message
+GET http://localhost:4000/

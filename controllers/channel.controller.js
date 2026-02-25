@@ -7,8 +7,28 @@ const createChannel = async (req, res) => {
   try {
     const { ownerId, channelName, about } = req.body;
 
-    // create channel
+    // validation
+    if(!ownerId || !channelName) {
+      return res.status(400).json({message: "OwnerId and channelName are required"})
+    }
 
+    // check if user exists and is a creator
+    const user = await User.findById(ownerId)
+    if(!user) {
+      return res.status(404).json({message: "User not found"})
+    }
+
+    if(user.role !== "creator") {
+      return res.status(403).json({message: "Only creators can create channels"})
+    }
+
+    // check if user already has a channel
+    const existingChannel = await Channel.findOne({ownerId})
+    if(existingChannel) {
+      return res.status(409).json({message: "User already has a channel"})
+    }
+
+    // create channel
     const newChannel = new Channel({
       ownerId,
       channelName,
@@ -16,7 +36,6 @@ const createChannel = async (req, res) => {
     });
 
     // save channel
-
     await newChannel.save();
 
     return res
@@ -24,6 +43,7 @@ const createChannel = async (req, res) => {
       .json({ message: "Channel created successfully", channel: newChannel });
   } catch (err) {
     console.log("err", err);
+    return res.status(500).json({message: "Server error", error: err.message})
   }
 };
 
@@ -33,7 +53,15 @@ const getAccountDetails = async(req, res) => {
    try{
         const {ownerId} = req.body
 
+        if(!ownerId) {
+          return res.status(400).json({message: "OwnerId is required"})
+        }
+
         const userDetails = await User.findById(ownerId)
+        
+        if(!userDetails) {
+          return res.status(404).json({message: "User not found"})
+        }
 
         // 6970810b064d6fe8012bc4d7
        // logic
@@ -58,23 +86,30 @@ const getAccountDetails = async(req, res) => {
 
         {
             $unwind : {
-                path : "$details"
+                path : "$details",
+                preserveNullAndEmptyArrays: true
             }
         },
         //  stage 4
 
     {
       $project : {
-        channelName : "$details.channelName"
+        username: 1,
+        email: 1,
+        role: 1,
+        channelName : "$details.channelName",
+        about: "$details.about",
+        channelId: "$details._id"
       }
     }
 
        ])
 
-       return res.status(200).json({message : "data fetched",  data, userDetails})
+       return res.status(200).json({message : "data fetched",  data: data[0]})
 
     }catch(err){
         console.log("err", err)
+        return res.status(500).json({message: "Server error", error: err.message})
     }
 }
 
@@ -182,9 +217,14 @@ const getAllDetails = async(req, res) => {
 
      ])
 
-     return res.status(200).json({message : "All details fetched successfully", data})
+     if(!data || data.length === 0) {
+       return res.status(404).json({message: "User not found"})
+     }
+
+     return res.status(200).json({message : "All details fetched successfully", data: data[0]})
   }catch(err){
     console.log("err", err)
+    return res.status(500).json({message: "Server error", error: err.message})
   }
 }
 

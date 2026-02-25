@@ -55,6 +55,10 @@ jobs:
         node-version: ${{ matrix.node-version }}
         cache: 'npm'
         # actual command
-
+    - name : Install Dependencies
+      run: npm Install
     - name : Test Command
       run: echo "Testing APP"
+
+    - name : Run Tests
+    run : npm test
